@@ -25,12 +25,12 @@
     "image-to-base64": "^2.2.0",
     "lucide-react": "1.22.0",
     "m3u8-parser": "7.2.0",
-    "next": "16.1.5",
+    "next": "16.4.6",
     "next-intl": "4.14.9",
     "next-themes": "0.4.6",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "sharp": "0.35.2",
+    "sharp": "0.35.6",
     "social-to-mealie": "file:",
     "tailwind-merge": "3.6.0",
     "tailwindcss-animate": "1.0.7",
@@ -50,6 +50,11 @@
     "postcss": "8.5.16",
     "tailwindcss": "4.3.2",
     "typescript": "5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "sharp": "0.35.6"
+    }
   },
   "packageManager": "pnpm@9.15.4+sha512.b2dc20e2fc72b3e18848459b37359a32064663e5627a51e4c74b2c29dd8e8e0491483c3abb40789cfd578bf362fb6ba8261b05f0387d76792ed6e23ea3b1b6a0"
 }

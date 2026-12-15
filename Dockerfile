@@ -16,13 +16,16 @@ RUN node --run build
 
 FROM base AS runner
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     python3 \
     python3-venv \
     ffmpeg \
     ca-certificates \
     gallery-dl \
     && rm -rf /var/lib/apt/lists/*
+
+# npm isn't needed at runtime
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 WORKDIR /app
 
