@@ -18,6 +18,7 @@ export type envTypes = {
     YTDLP_PATH: string;
     EXTRA_PROMPT: string;
     COOKIES: string;
+    CREATOR_COMMENTS: boolean;
     LOCAL_TRANSCRIPTION_MODEL: string;
 };
 
