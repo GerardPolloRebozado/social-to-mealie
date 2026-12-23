@@ -23,6 +23,8 @@ export const env: envTypes = {
     YTDLP_PATH: process.env.YTDLP_PATH?.trim() || ("./yt-dlp" as string),
     EXTRA_PROMPT: process.env.EXTRA_PROMPT?.trim() || ("" as string),
     COOKIES: process.env.COOKIES?.trim() || ("" as string),
+    // Read the creator's own comments (needs COOKIES). On by default; set to "false" to skip.
+    CREATOR_COMMENTS: (process.env.CREATOR_COMMENTS?.trim().toLowerCase() || "true") !== "false",
     LOCAL_TRANSCRIPTION_MODEL:
         process.env.LOCAL_TRANSCRIPTION_MODEL?.trim() || ("" as string),
 };

@@ -49,14 +49,46 @@ async function convertBufferToWav(inputBuffer: Uint8Array, fileExt: string = "")
     }
 }
 
+type ytComment = { author?: string; author_id?: string; text?: string; parent?: string };
+
+const MAX_COMMENT_CHARS = 8000;
+
+/**
+ * Creators often write "full recipe in the pinned comment". Instagram only
+ * returns that comment to a signed-in account (COOKIES). Add the comments the
+ * creator wrote on their own post to the description the AI gets.
+ */
+export function withCreatorComments(
+    description: string,
+    metadata: { comments?: ytComment[]; channel?: string; uploader_id?: string },
+): string {
+    const owners = new Set(
+        [metadata.channel, metadata.uploader_id].filter((v): v is string => !!v).map((v) => v.toLowerCase()),
+    );
+    if (!owners.size || !metadata.comments?.length) return description;
+    const own = metadata.comments
+        .filter((c) => c.text && c.author && owners.has(c.author.toLowerCase()))
+        .filter((c) => !c.parent || c.parent === "root")
+        .map((c) => (c.text as string).trim())
+        .filter((t) => t && !description.includes(t));
+    if (!own.length) return description;
+    let extra = own.join("\n\n");
+    if (extra.length > MAX_COMMENT_CHARS) extra = extra.slice(0, MAX_COMMENT_CHARS);
+    console.log(`Adding ${own.length} comment(s) by the creator to the description`);
+    return `${description}\n\nThe creator also wrote in the comments:\n${extra}`;
+}
+
 export async function downloadMediaWithYtDlp(
     url: string
 ): Promise<socialMediaResult> {
     try {
-        // Get video metadata first
+        // Get video metadata first; with cookies (a signed-in account) also the
+        // comments, so a recipe the creator put in a (pinned) comment is found
+        const withComments = env.CREATOR_COMMENTS && !!env.COOKIES;
         const metadata = (await ytdlp.getInfoAsync(url, {
             cookies: env.COOKIES,
-        })) as VideoInfo;
+            ...(withComments ? { writeComments: true } : {}),
+        })) as VideoInfo & { comments?: ytComment[]; channel?: string; uploader_id?: string };
 
         // Get audio stream as a file/buffer
         const audioFile = await ytdlp.getFileAsync(url, {
@@ -70,7 +102,7 @@ export async function downloadMediaWithYtDlp(
         return {
             blob: new Blob([new Uint8Array(wavBuffer)], { type: "audio/wav" }),
             thumbnail: metadata.thumbnail,
-            description: metadata.description || "No description found",
+            description: withCreatorComments(metadata.description || "No description found", metadata),
             title: metadata.title,
             images: [],
         };
