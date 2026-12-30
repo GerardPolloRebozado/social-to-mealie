@@ -1,4 +1,4 @@
-import { getRecipe, postRecipe } from "@/lib/mealie";
+import { applySections, getRecipe, postRecipe } from "@/lib/mealie";
 import type { progressType, socialMediaResult } from "@/lib/types";
 import { generateRecipeFromAI, getTranscription } from "@/lib/ai";
 import { env } from "@/lib/constants";
@@ -78,7 +78,7 @@ async function handleRequest(
         }
 
         // Generate recipe JSON using AI
-        const recipe = await generateRecipeFromAI(
+        const { recipe, sections } = await generateRecipeFromAI(
             transcription,
             socialMediaResult.description,
             url,
@@ -90,7 +90,14 @@ async function handleRequest(
 
         console.log("Posting recipe to Mealie", recipe);
         const mealieResponse = await postRecipe(recipe);
-        const createdRecipe = await getRecipe(await mealieResponse);
+        const slug = await mealieResponse;
+        try {
+            await applySections(slug, sections);
+        } catch (err) {
+            // the recipe is there; it just has no section titles
+            console.warn("Could not add section titles:", err);
+        }
+        const createdRecipe = await getRecipe(slug);
         console.log("Recipe created");
         progress.recipeCreated = true;
         if (isSse && controller) {

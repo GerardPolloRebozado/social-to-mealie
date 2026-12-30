@@ -75,11 +75,18 @@ export async function generateRecipeFromAI(
             image: z.string().nullable(),
             url: z.string().nullable(),
             description: z.string(),
-            recipeIngredient: z.array(z.string()),
-            recipeInstructions: z.array(
+            // Groups ("For the marinade", "For the sauce", ...). A recipe
+            // without groups is one group with title null.
+            ingredientGroups: z.array(
                 z.object({
-                    "@type": z.literal("HowToStep"),
-                    text: z.string(),
+                    title: z.string().nullable(),
+                    ingredients: z.array(z.string()),
+                })
+            ),
+            instructionGroups: z.array(
+                z.object({
+                    title: z.string().nullable(),
+                    steps: z.array(z.string()),
                 })
             ),
             keywords: z.array(z.string()).nullable(),
@@ -127,6 +134,9 @@ export async function generateRecipeFromAI(
         Use the thumbnail for the image field and the post URL for the url field.
         Extract ingredients and instructions clearly${hasTranscription ? "." : " from the description, images, and metadata."}
         Output must be valid JSON-LD Schema.org Recipe format.
+        If the recipe groups its ingredients or steps (for example "For the marinade", "For the gravy"),
+        keep those groups, in order, each with its title; never put a group title in the list as an ingredient or step.
+        If there are no groups, return a single group with title null.
         ${
             extraPrompt.length > 1
                 ? ` Also the user requests that:
@@ -165,10 +175,48 @@ export async function generateRecipeFromAI(
                 }
             ],
         });
-        return output;
+        return toRecipe(output);
     } catch
         (error) {
         console.error("Error generating recipe with AI:", error);
         throw new Error("Failed to generate recipe structure");
     }
+}
+
+export type recipeSections = {
+    ingredients: { title: string | null; count: number }[];
+    instructions: { title: string | null; count: number }[];
+};
+
+type aiRecipe = {
+    ingredientGroups: { title: string | null; ingredients: string[] }[];
+    instructionGroups: { title: string | null; steps: string[] }[];
+    [key: string]: unknown;
+};
+
+/**
+ * The AI returns grouped ingredients and steps. Mealie's import takes the
+ * flat schema.org lists, so flatten them, and keep where each group starts
+ * so the section titles can be set on the recipe afterwards.
+ */
+export function toRecipe(output: aiRecipe) {
+    const { ingredientGroups, instructionGroups, ...rest } = output;
+    const ing = (ingredientGroups || []).map((g) => ({
+        title: g.title?.trim() || null,
+        items: (g.ingredients || []).map((i) => i.trim()).filter(Boolean),
+    })).filter((g) => g.items.length);
+    const ins = (instructionGroups || []).map((g) => ({
+        title: g.title?.trim() || null,
+        items: (g.steps || []).map((i) => i.trim()).filter(Boolean),
+    })).filter((g) => g.items.length);
+    const recipe = {
+        ...rest,
+        recipeIngredient: ing.flatMap((g) => g.items),
+        recipeInstructions: ins.flatMap((g) => g.items.map((text) => ({ "@type": "HowToStep", text }))),
+    };
+    const sections: recipeSections = {
+        ingredients: ing.map((g) => ({ title: g.title, count: g.items.length })),
+        instructions: ins.map((g) => ({ title: g.title, count: g.items.length })),
+    };
+    return { recipe, sections };
 }
