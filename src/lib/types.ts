@@ -27,6 +27,14 @@ export type recipeResult = {
     description: string;
     imageUrl: string;
     url: string;
+    ownerNotSet?: boolean;
+};
+
+// The Mealie user a recipe is created for.
+export type MealieOwner = {
+    userId: string;
+    householdId: string;
+    groupSlug: string;
 };
 
 export type progressType = {

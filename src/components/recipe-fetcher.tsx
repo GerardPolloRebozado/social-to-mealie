@@ -41,6 +41,11 @@ export function RecipeFetcher({ tags }: { tags: string[] }) {
                     },
                     body: JSON.stringify({ url, tags }),
                 });
+                // Login expired while the page was open: reloading leads to the sign-in page.
+                if (response.status === 401) {
+                    window.location.reload();
+                    return;
+                }
                 const reader = response.body?.getReader();
                 const decoder = new TextDecoder();
 
@@ -145,6 +150,9 @@ export function RecipeFetcher({ tags }: { tags: string[] }) {
                                         className='aspect-square object-cover' />
                                     <CardTitle>{recipe.name}</CardTitle>
                                     <CardDescription>{recipe.description}</CardDescription>
+                                    {recipe.ownerNotSet && (
+                                        <p role='alert' className='text-sm text-red-600'>{t('errors.ownerNotSet')}</p>
+                                    )}
                                 </CardHeader>
                             </Card>
                         </a>

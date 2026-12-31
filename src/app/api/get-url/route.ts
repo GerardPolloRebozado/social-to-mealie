@@ -1,8 +1,10 @@
 import { getRecipe, postRecipe } from "@/lib/mealie";
-import type { progressType, socialMediaResult } from "@/lib/types";
+import type { MealieOwner, progressType, socialMediaResult } from "@/lib/types";
 import { generateRecipeFromAI, getTranscription } from "@/lib/ai";
 import { env } from "@/lib/constants";
 import { downloadMediaWithYtDlp } from "@/lib/yt-dlp";
+import { getSession, mapUsersEnabled } from "@/auth";
+import { findMealieOwnerByKey } from "@/lib/mealie-users";
 
 interface RequestBody {
     url: string;
@@ -30,7 +32,8 @@ async function handleRequest(
     rawUrl: unknown,
     tags: string[],
     isSse: boolean,
-    controller?: ReadableStreamDefaultController
+    controller?: ReadableStreamDefaultController,
+    owner?: MealieOwner
 ) {
     const encoder = new TextEncoder();
     let socialMediaResult: socialMediaResult;
@@ -72,7 +75,7 @@ async function handleRequest(
             progress.audioTranscribed = true;
             if (isSse && controller) {
                 controller.enqueue(
-                    encoder.encode(`data: ${JSON.stringify({progress})}\n\n`)
+                    encoder.encode(`data: ${JSON.stringify({ progress })}\n\n`)
                 );
             }
         }
@@ -89,8 +92,8 @@ async function handleRequest(
         );
 
         console.log("Posting recipe to Mealie", recipe);
-        const mealieResponse = await postRecipe(recipe);
-        const createdRecipe = await getRecipe(await mealieResponse);
+        const { slug, ownerNotSet } = await postRecipe(recipe, owner);
+        const createdRecipe = { ...(await getRecipe(slug, owner?.groupSlug)), ownerNotSet };
         console.log("Recipe created");
         progress.recipeCreated = true;
         if (isSse && controller) {
@@ -133,10 +136,16 @@ export async function POST(req: Request) {
     const tags = body.tags;
     const contentType = req.headers.get("Content-Type");
 
+    const owner = mapUsersEnabled
+        ? ((await getSession(req.headers))?.owner ?? (await findMealieOwnerByKey(req.headers)))
+        : undefined;
+    // Without an owner, the recipe would end up in the admin's household.
+    if (mapUsersEnabled && !owner) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
     if (contentType === "text/event-stream") {
         const stream = new ReadableStream({
             async start(controller) {
-                await handleRequest(url, tags, true, controller);
+                await handleRequest(url, tags, true, controller, owner);
             },
         });
 
@@ -148,5 +157,5 @@ export async function POST(req: Request) {
             },
         });
     }
-    return handleRequest(url, tags, false);
+    return handleRequest(url, tags, false, undefined, owner);
 }

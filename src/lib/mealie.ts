@@ -1,8 +1,7 @@
 import { env } from "@//lib/constants";
-import emojiStrip from "emoji-strip";
-import type { recipeInfo, recipeResult } from "./types";
+import type { MealieOwner, recipeResult } from "./types";
 
-export async function postRecipe(recipeData: any) {
+export async function postRecipe(recipeData: any, owner?: MealieOwner) {
     try {
         const payloadData =
             typeof recipeData === "string"
@@ -32,7 +31,10 @@ export async function postRecipe(recipeData: any) {
         }
         const body = await res.json();
         console.log("Recipe response:", body);
-        return body;
+
+        // Multi-household: hand the new recipe to the logged-in user's household.
+        const ownerNotSet = owner ? !(await moveRecipeToOwner(body, owner)) : false;
+        return { slug: body as string, ownerNotSet };
     } catch (error: any) {
         if (error.name === "AbortError") {
             console.error(
@@ -47,7 +49,34 @@ export async function postRecipe(recipeData: any) {
     }
 }
 
-export async function getRecipe(recipeSlug: string): Promise<recipeResult> {
+// Returns false if the recipe is still owned by the MEALIE_API_KEY user.
+async function moveRecipeToOwner(slug: string, owner: MealieOwner): Promise<boolean> {
+    try {
+        const res = await fetch(`${env.MEALIE_URL}/api/recipes/${slug}`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${env.MEALIE_API_KEY}`,
+            },
+            body: JSON.stringify({
+                userId: owner.userId,
+                householdId: owner.householdId,
+            }),
+        });
+        if (!res.ok) throw new Error(`${res.status} - ${await res.text()}`);
+        const recipe = await res.json();
+        // Mealie v3.29 to v3.31 answer 200 but keep the old owner.
+        if (recipe.userId !== owner.userId || recipe.householdId !== owner.householdId) {
+            throw new Error("Mealie ignored the new owner. Mealie v3.29 to v3.31 do this, use another version.");
+        }
+        return true;
+    } catch (error) {
+        console.error(`Could not change the owner of ${slug}:`, error);
+        return false;
+    }
+}
+
+export async function getRecipe(recipeSlug: string, groupSlug?: string): Promise<recipeResult> {
     const res = await fetch(`${env.MEALIE_URL}/api/recipes/${recipeSlug}`, {
         method: "GET",
         headers: {
@@ -63,6 +92,6 @@ export async function getRecipe(recipeSlug: string): Promise<recipeResult> {
         name: body.name,
         description: body.description,
         imageUrl: `${env.EXTERNAL_MEALIE_URL || env.MEALIE_URL}/api/media/recipes/${body.id}/images/original.webp`,
-        url: `${env.EXTERNAL_MEALIE_URL || env.MEALIE_URL}/g/${env.MEALIE_GROUP_NAME}/r/${recipeSlug}`,
+        url: `${env.EXTERNAL_MEALIE_URL || env.MEALIE_URL}/g/${groupSlug || env.MEALIE_GROUP_NAME}/r/${recipeSlug}`,
     };
 }

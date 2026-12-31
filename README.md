@@ -137,6 +137,57 @@ docker run --restart unless-stopped --name social-to-mealie \
 | COOKIES                   | No       | —                           | Path to a cookies.txt (Netscape format) for yt-dlp, e.g. `/app/cookies.txt` mounted as a volume. Needed for protected content and for comments |
 | CREATOR_COMMENTS          | No       | `true`                      | With COOKIES set: add the comments the creator wrote on their own post (e.g. "full recipe in the pinned comment") to what the AI gets. `false` to skip |
 
+## Authentication (optional)
+
+By default the app has no login, so anyone who can reach it can submit recipes to your Mealie. You can protect it with any OpenID Connect provider (Authentik, Keycloak, Google, ...). Authentication is disabled unless `AUTH_OIDC_ISSUER` is set.
+
+| Variable                | Required        | Default | Description                                                                                  |
+| ----------------------- | --------------- | ------- | -------------------------------------------------------------------------------------------- |
+| AUTH_OIDC_ISSUER        | No              | —       | Issuer URL of your OIDC provider. Setting it enables login                                   |
+| AUTH_OIDC_CLIENT_ID     | If auth enabled | —       | OIDC client ID                                                                               |
+| AUTH_OIDC_CLIENT_SECRET | If auth enabled | —       | OIDC client secret                                                                           |
+| AUTH_OIDC_NAME          | No              | `SSO`   | Label shown on the sign-in button                                                            |
+| AUTH_SECRET             | If auth enabled | —       | Random secret used to sign sessions, for example `openssl rand -base64 33`                   |
+| AUTH_URL                | If auth enabled | —       | Public URL of this app, for example `https://recipes.example.com`                            |
+| AUTH_SESSION_HOURS      | No              | `48`    | Hours after login before you have to sign in again. The default matches Mealie's `TOKEN_TIME` |
+
+A login lasts `AUTH_SESSION_HOURS` and is not extended by using the app. Disabling a user at the provider does not end a session that is already open, so they can keep using it until then. To end every session at once, change `AUTH_SECRET` and restart.
+
+Register this redirect URI at your provider:
+
+```
+<AUTH_URL>/api/auth/callback/oidc
+```
+
+Example with Authentik: create an OAuth2/OpenID provider (confidential client) and an application, set the redirect URI above, and use `https://<authentik-host>/application/o/<application-slug>/` as the issuer (keep the trailing slash).
+
+### iOS Shortcut with login
+
+The Shortcut can't show a login page, so each person sends their own Mealie API key instead. The v0.4 Shortcut already asks for that key to load the tags. Edit your copy: in the **Get Contents of URL** action that calls `/api/get-url`, add this header, using the Shortcut's existing **Mealie API Key** variable:
+
+```
+Authorization: Bearer <Mealie API Key>
+```
+
+The app asks Mealie whose key it is and creates the recipe as that person. To remove someone's access, delete their key in Mealie. Only `/api/get-url` accepts a key. Everything else requires an OIDC login.
+
+### Recipes belong to the logged-in user
+
+With OIDC login, each recipe is created as the logged-in person's Mealie user, in their household. Set `MEALIE_MAP_USERS=false` to only use the login: anyone your OIDC provider lets in can then import, and every recipe belongs to the user who owns `MEALIE_API_KEY`, as it does without login.
+
+| Variable                      | Required | Default | Description                                                                          |
+| ----------------------------- | -------- | ------- | ------------------------------------------------------------------------------------ |
+| MEALIE_MAP_USERS              | No       | `true`  | Look up the logged-in user in Mealie by email and create recipes in their household  |
+| MEALIE_REQUIRE_VERIFIED_EMAIL | No       | `true`  | Require the OIDC provider to report the email as verified (`email_verified`)         |
+
+How it works:
+
+- At login, the email from your OIDC provider is matched against the users in Mealie. The user's id, household and group are stored in the session. The API key is never exposed to the browser.
+- A recipe is created with `MEALIE_API_KEY` and then reassigned to the user's household, so only one Mealie token is needed.
+- `MEALIE_API_KEY` must belong to a Mealie admin, because the user lookup uses the admin users endpoint. Otherwise nobody can sign in, and the log says so.
+- A user whose email does not match any Mealie user cannot sign in and sees an error on the sign-in page.
+- Your OIDC provider must send `email_verified: true`, otherwise nobody can sign in. Mealie has the same requirement (`OIDC_REQUIRES_EMAIL_VERIFICATION`). If your provider can't send it, set `MEALIE_REQUIRE_VERIFIED_EMAIL=false`, but only if users cannot change their own email address there. Otherwise someone could claim another person's email.
+
 ## Tested AI providers compatibility
 
 - OpenAI

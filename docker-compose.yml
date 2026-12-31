@@ -21,6 +21,17 @@ services:
       # Optional, addition to the prompt, useful for translation needs remove if not needed
       - EXTRA_PROMPT=${EXTRA_PROMPT:-}
       - COOKIES=${COOKIES:-} #Optional, cookie for yt-dlp requests, useful for protected content
+      # Optional: OIDC login (leave AUTH_OIDC_ISSUER empty to disable auth)
+      - AUTH_OIDC_ISSUER=${AUTH_OIDC_ISSUER:-}
+      - AUTH_OIDC_CLIENT_ID=${AUTH_OIDC_CLIENT_ID:-}
+      - AUTH_OIDC_CLIENT_SECRET=${AUTH_OIDC_CLIENT_SECRET:-}
+      - AUTH_OIDC_NAME=${AUTH_OIDC_NAME:-SSO}
+      - AUTH_SECRET=${AUTH_SECRET:-}
+      - AUTH_URL=${AUTH_URL:-}
+      - AUTH_SESSION_HOURS=${AUTH_SESSION_HOURS:-48}
+      # With OIDC login: create recipes as the logged-in Mealie user (needs an admin MEALIE_API_KEY), false to disable
+      - MEALIE_MAP_USERS=${MEALIE_MAP_USERS:-true}
+      - MEALIE_REQUIRE_VERIFIED_EMAIL=${MEALIE_REQUIRE_VERIFIED_EMAIL:-true}
     volumes:
       - ./cookies.txt:/app/cookies.txt # Optional, only needed for some content
     ports:
