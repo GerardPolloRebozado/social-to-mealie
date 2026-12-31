@@ -3,7 +3,8 @@
     "description": "Convert social media recipes to Mealie format"
   },
   "Home": {
-    "welcome": "Welcome to social to Mealie"
+    "welcome": "Welcome to social to Mealie",
+    "signOut": "Sign out"
   },
   "RecipeFetcher": {
     "urlPlaceholder": "Insert all the urls to import separated by ,",
@@ -16,12 +17,21 @@
     "errors": {
       "noStream": "No readable stream available",
       "parse": "Error parsing event stream",
-      "unknown": "Unknown error"
+      "unknown": "Unknown error",
+      "ownerNotSet": "The recipe was imported, but Mealie did not assign it to you, so it belongs to the administrator. Don't import it again. Ask the administrator to check the app's log."
     }
   },
   "TagSelect": {
     "placeholder": "Select items...",
     "search": "Search...",
     "empty": "No item found."
+  },
+  "SignIn": {
+    "submit": "Sign in with {provider}",
+    "errors": {
+      "NoHousehold": "Your account is not linked to a Mealie household. Ask the administrator to add your email to Mealie.",
+      "EmailNotVerified": "Your email address has not been verified by the login provider.",
+      "default": "Sign-in failed. Please try again."
+    }
   }
 }

@@ -3,7 +3,8 @@
     "description": "Rezepte aus sozialen Medien in Mealie übernehmen"
   },
   "Home": {
-    "welcome": "Willkommen bei Social to Mealie"
+    "welcome": "Willkommen bei Social to Mealie",
+    "signOut": "Abmelden"
   },
   "RecipeFetcher": {
     "urlPlaceholder": "Alle zu importierenden URLs, durch Komma getrennt",
@@ -16,12 +17,21 @@
     "errors": {
       "noStream": "Kein lesbarer Datenstrom verfügbar",
       "parse": "Antwort des Servers konnte nicht gelesen werden",
-      "unknown": "Unbekannter Fehler"
+      "unknown": "Unbekannter Fehler",
+      "ownerNotSet": "Das Rezept wurde importiert, aber Mealie hat es dir nicht zugewiesen. Es gehört daher dem Administrator. Importiere es nicht noch einmal. Bitte den Administrator, das Protokoll der App zu prüfen."
     }
   },
   "TagSelect": {
     "placeholder": "Tags auswählen...",
     "search": "Suchen...",
     "empty": "Nichts gefunden."
+  },
+  "SignIn": {
+    "submit": "Mit {provider} anmelden",
+    "errors": {
+      "NoHousehold": "Dein Konto ist mit keinem Mealie-Haushalt verknüpft. Bitte den Administrator, deine E-Mail-Adresse in Mealie hinzuzufügen.",
+      "EmailNotVerified": "Deine E-Mail-Adresse wurde vom Anmeldeanbieter nicht bestätigt.",
+      "default": "Anmeldung fehlgeschlagen. Bitte versuche es erneut."
+    }
   }
 }
