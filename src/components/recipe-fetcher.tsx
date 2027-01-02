@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import type { progressType, recipeResult } from '@/lib/types';
-import { CircleCheck, CircleX } from 'lucide-react';
+import { CircleCheck, CircleX, TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from "next/navigation";
@@ -15,6 +15,7 @@ export function RecipeFetcher({ tags }: { tags: string[] }) {
     const searchParams = useSearchParams()
     const [progress, setProgress] = useState<progressType | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [warnings, setWarnings] = useState<string[]>([]);
     const [recipes, setRecipe] = useState<recipeResult[] | null>(null);
     const [loading, setLoading] = useState(false);
     const [urlInput, setUrlInput] = useState('');
@@ -30,6 +31,7 @@ export function RecipeFetcher({ tags }: { tags: string[] }) {
         setLoading(true);
         setProgress(null);
         setError(null);
+        setWarnings([]);
         const urlList: string[] = urlInput.split(',').map((u) => u.trim());
 
         try {
@@ -56,6 +58,9 @@ export function RecipeFetcher({ tags }: { tags: string[] }) {
 
                         try {
                             const data = JSON.parse(event.replace('data: ', ''));
+                            if (Array.isArray(data.warnings)) {
+                                setWarnings((w) => Array.from(new Set([...w, ...data.warnings])));
+                            }
                             if (data.progress) {
                                 setProgress(data.progress);
                             }
@@ -96,6 +101,20 @@ export function RecipeFetcher({ tags }: { tags: string[] }) {
                 {loading ? t('loading') : t('submit')}
             </Button>
 
+            {warnings.length > 0 && (
+                <Card className='mt-4 w-96 border-amber-500'>
+                    <CardHeader>
+                        <CardTitle className='flex gap-2 items-center'>
+                            <TriangleAlert className='text-amber-500' /> {t('warnings.title')}
+                        </CardTitle>
+                        {warnings.map((w) => (
+                            <CardDescription key={w}>
+                                {t.has(`warnings.${w}`) ? t(`warnings.${w}`) : w}
+                            </CardDescription>
+                        ))}
+                    </CardHeader>
+                </Card>
+            )}
             {progress && (
                 <Card className={'mt-4 w-96'}>
                     <CardHeader>

@@ -78,42 +78,62 @@ export function withCreatorComments(
     return `${description}\n\nThe creator also wrote in the comments:\n${extra}`;
 }
 
+async function fetchWithYtDlp(url: string, cookies: string): Promise<socialMediaResult> {
+    // Get video metadata first; with cookies (a signed-in account) also the
+    // comments, so a recipe the creator put in a (pinned) comment is found
+    const withComments = env.CREATOR_COMMENTS && !!cookies;
+    const metadata = (await ytdlp.getInfoAsync(url, {
+        ...(cookies ? { cookies } : {}),
+        ...(withComments ? { writeComments: true } : {}),
+    })) as VideoInfo & { comments?: ytComment[]; channel?: string; uploader_id?: string };
+
+    // Get audio stream as a file/buffer
+    const audioFile = await ytdlp.getFileAsync(url, {
+        format: { filter: "audioonly" },
+        ...(cookies ? { cookies } : {}),
+    });
+
+    const buffer = await audioFile.bytes();
+    const wavBuffer = await convertBufferToWav(buffer, metadata.ext);
+
+    return {
+        blob: new Blob([new Uint8Array(wavBuffer)], { type: "audio/wav" }),
+        thumbnail: metadata.thumbnail,
+        description: withCreatorComments(metadata.description || "No description found", metadata),
+        title: metadata.title,
+        images: [],
+        warnings: [],
+    };
+}
+
 export async function downloadMediaWithYtDlp(
     url: string
 ): Promise<socialMediaResult> {
     try {
-        // Get video metadata first; with cookies (a signed-in account) also the
-        // comments, so a recipe the creator put in a (pinned) comment is found
-        const withComments = env.CREATOR_COMMENTS && !!env.COOKIES;
-        const metadata = (await ytdlp.getInfoAsync(url, {
-            cookies: env.COOKIES,
-            ...(withComments ? { writeComments: true } : {}),
-        })) as VideoInfo & { comments?: ytComment[]; channel?: string; uploader_id?: string };
-
-        // Get audio stream as a file/buffer
-        const audioFile = await ytdlp.getFileAsync(url, {
-            format: { filter: "audioonly" },
-            cookies: env.COOKIES,
-        });
-
-        const buffer = await audioFile.bytes();
-        const wavBuffer = await convertBufferToWav(buffer, metadata.ext);
-
-        return {
-            blob: new Blob([new Uint8Array(wavBuffer)], { type: "audio/wav" }),
-            thumbnail: metadata.thumbnail,
-            description: withCreatorComments(metadata.description || "No description found", metadata),
-            title: metadata.title,
-            images: [],
-        };
-        } catch (error) {
-            console.warn("yt-dlp failed, falling back to gallery-dl:", error);
+        return await fetchWithYtDlp(url, env.COOKIES);
+    } catch (error) {
+        // Cookies that no longer work (session ended, account blocked) make
+        // every request fail, even for posts anyone can see. Try once without
+        // them, and tell the user the cookies need renewing.
+        if (env.COOKIES) {
+            console.warn("yt-dlp failed with cookies, retrying without them:", error);
             try {
-                return await downloadMediaWithGalleryDl(url);
-            } catch (galleryError) {
-                console.error("gallery-dl also failed:", galleryError);
-                throw new Error("Failed to download media or metadata with both yt-dlp and gallery-dl");
+                const result = await fetchWithYtDlp(url, "");
+                console.warn("yt-dlp worked without cookies: the cookies file needs renewing");
+                result.warnings = [...(result.warnings || []), "cookiesFailed"];
+                return result;
+            } catch (retryError) {
+                console.warn("yt-dlp also failed without cookies:", retryError);
             }
+        } else {
+            console.warn("yt-dlp failed:", error);
+        }
+        console.warn("Falling back to gallery-dl");
+        try {
+            return await downloadMediaWithGalleryDl(url);
+        } catch (galleryError) {
+            console.error("gallery-dl also failed:", galleryError);
+            throw new Error("Failed to download media or metadata with both yt-dlp and gallery-dl");
         }
     }
-    
+}

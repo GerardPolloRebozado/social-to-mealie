@@ -62,6 +62,13 @@ async function handleRequest(
 
         progress.videoDownloaded = true;
 
+        const warnings = socialMediaResult.warnings || [];
+        if (isSse && controller && warnings.length) {
+            controller.enqueue(
+                encoder.encode(`data: ${JSON.stringify({ warnings })}\n\n`)
+            );
+        }
+
         if (isSse && controller) {
             controller.enqueue(
                 encoder.encode(`data: ${JSON.stringify({ progress })}\n\n`)
@@ -103,7 +110,7 @@ async function handleRequest(
             controller.close();
             return;
         }
-        return new Response(JSON.stringify({ createdRecipe, progress }), {
+        return new Response(JSON.stringify({ createdRecipe, progress, warnings }), {
             status: 200,
         });
     } catch (error: any) {

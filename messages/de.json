@@ -17,6 +17,10 @@
       "noStream": "Kein lesbarer Datenstrom verfügbar",
       "parse": "Antwort des Servers konnte nicht gelesen werden",
       "unknown": "Unbekannter Fehler"
+    },
+    "warnings": {
+      "title": "Achtung",
+      "cookiesFailed": "Die Cookies funktionieren nicht mehr (Sitzung beendet oder Konto gesperrt). Das Rezept wurde ohne sie importiert, daher wurden Kommentare des Erstellers (z. B. ein angeheftetes Rezept) nicht gelesen. Exportiere neue Cookies und ersetze die Cookie-Datei."
     }
   },
   "TagSelect": {
