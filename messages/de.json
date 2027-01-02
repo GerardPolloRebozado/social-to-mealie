@@ -17,6 +17,11 @@
       "noStream": "Kein lesbarer Datenstrom verfügbar",
       "parse": "Antwort des Servers konnte nicht gelesen werden",
       "unknown": "Unbekannter Fehler"
+    },
+    "warnings": {
+      "title": "Achtung",
+      "cookiesFailed": "Instagram akzeptiert die angemeldete Sitzung nicht mehr. Entweder sind die Cookies abgelaufen, oder Instagram verlangt zuerst etwas vom Konto (eine Prüfung, neue Bedingungen oder die Frage nach dem werbefreien Abo). Das Rezept wurde ohne die Sitzung importiert, daher wurden Kommentare des Erstellers (z. B. ein angeheftetes Rezept) nicht gelesen.",
+      "howTo": "So behebst du das (auf Englisch)"
     }
   },
   "TagSelect": {

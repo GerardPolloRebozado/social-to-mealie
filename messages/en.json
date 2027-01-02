@@ -17,6 +17,11 @@
       "noStream": "No readable stream available",
       "parse": "Error parsing event stream",
       "unknown": "Unknown error"
+    },
+    "warnings": {
+      "title": "Attention",
+      "cookiesFailed": "Instagram no longer accepts the signed-in session. Either the cookies expired, or Instagram wants something from the account first (a check, new terms, or the ad-free subscription question). The recipe was imported without the session, so comments by the creator (like a pinned recipe) were not read.",
+      "howTo": "How to fix this"
     }
   },
   "TagSelect": {

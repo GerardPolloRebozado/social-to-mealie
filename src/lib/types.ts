@@ -41,6 +41,8 @@ export type socialMediaResult = {
     description: string;
     title: string;
     images: string[];
+    // codes shown on the page, e.g. "cookiesFailed" (translated in messages/*.json)
+    warnings?: string[];
 };
 
 export type tag = {

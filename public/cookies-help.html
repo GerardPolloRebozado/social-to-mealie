@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixing the Instagram session – Social to Mealie</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { color-scheme: dark light; }
+  body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0;
+         background: #0b0b0c; color: #e8e8ea; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.1rem 3rem; }
+  h1 { font-size: 1.5rem; margin: .2rem 0 1rem; }
+  h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; color: #ff7a1a; }
+  p, li { color: #c9c9ce; }
+  li { margin: .35rem 0; }
+  code { background: #1b1b1f; padding: .1rem .35rem; border-radius: 4px; font-size: .92em; }
+  pre { background: #1b1b1f; padding: .8rem; border-radius: 8px; overflow-x: auto; font-size: .85rem; }
+  pre code { background: none; padding: 0; }
+  .note { border: 1px solid #f59e0b; border-radius: 10px; padding: .7rem .9rem; margin: 1rem 0; }
+  a { color: #ff9a4d; }
+  @media (prefers-color-scheme: light) {
+    body { background: #fafafa; color: #1a1a1a; }
+    p, li { color: #333; }
+    code, pre { background: #eee; }
+  }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">← Back to Social to Mealie</a></p>
+<h1>Fixing the Instagram session</h1>
+<p>With a signed-in session (the <code>COOKIES</code> setting), Social to Mealie can read things
+Instagram only shows to logged-in users, such as the creator's pinned comment with the full recipe.
+When Instagram stops accepting that session, imports still work, but without those comments, and the
+page shows an "Attention" warning. There are two usual causes:</p>
+<ul>
+  <li><b>Instagram wants something from the account first</b>: a question it shows once, such as the
+      ad-free subscription choice, new terms, or "confirm it's you". Until someone answers it, the session
+      is refused. Answering it in the browser is often enough; the cookies stay valid.</li>
+  <li><b>The session ended</b> (expired, or logged out): then the cookies need to be exported again.</li>
+</ul>
+<p>So start with step 1 and test (step 4) before exporting anything.</p>
+
+<div class="note">The cookies file is the login to that account. Use a separate account made for this,
+not your personal one: Instagram may block an account that is used by a tool. Never share the file
+or paste it anywhere.</div>
+
+<h2>1. Open Instagram with that account</h2>
+<ol>
+  <li>Use the same separate browser profile you exported the cookies from (for example a Chrome profile
+      just for this), so the account stays apart from your normal browsing.</li>
+  <li>Open <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">instagram.com</a>.
+      If Instagram shows a question or a check (the ad-free subscription choice, new terms,
+      "confirm it's you", a code, a captcha), answer it. Then go to step 4 to test: if that works,
+      you're done.</li>
+  <li>If you're logged out, sign in again, then export new cookies (steps 2 and 3).</li>
+  <li>If Instagram says the account is suspended, the cookies can't be renewed: make a new account and
+      sign in with that one.</li>
+</ol>
+
+<h2>2. Export the cookies (only if the session ended)</h2>
+<ol>
+  <li>In that browser profile, install the extension
+      <a href="https://chromewebstore.google.com/search/Get%20cookies.txt%20LOCALLY" target="_blank" rel="noreferrer">Get cookies.txt LOCALLY</a>
+      (Chrome, Edge, Brave).</li>
+  <li>With instagram.com open, click the extension and export the cookies for <b>instagram.com only</b>,
+      in <b>Netscape</b> format. You get a <code>.txt</code> file.</li>
+  <li>Keep using instagram.com normally in that profile if you like, but don't click <b>Log out</b>:
+      that ends the session in the file too.</li>
+</ol>
+
+<h2>3. Replace the file on the server</h2>
+<p>Copy the file to the server (for example with WinSCP or <code>scp</code>), then replace the file that
+is mounted as <code>/app/cookies.txt</code> in the container. The container runs as user 1001, which must
+be able to read and write it (yt-dlp saves the refreshed session back into it):</p>
+<pre><code>sudo mv ~/cookies.txt /path/to/your/cookies.txt
+sudo chown 1001:1001 /path/to/your/cookies.txt
+sudo chmod 600 /path/to/your/cookies.txt</code></pre>
+<p>No restart is needed: the file is read on every import.</p>
+
+<h2>4. Check that it works</h2>
+<pre><code>docker exec social-to-mealie yt-dlp --cookies /app/cookies.txt --skip-download --print title "https://www.instagram.com/reel/…/"</code></pre>
+<p>If it prints the title of the reel, the session works. An error like
+<code>Failed to parse JSON</code> means Instagram still refuses it: open instagram.com again (step 1) to see
+whether it's still waiting for an answer, otherwise sign in again and export new cookies.</p>
+</main>
+</body>
+</html>

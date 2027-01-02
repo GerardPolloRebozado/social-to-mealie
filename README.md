@@ -134,7 +134,7 @@ docker run --restart unless-stopped --name social-to-mealie \
 | EXTRA_PROMPT              | No       | —                           | Additional instructions for AI, such as language translation                                                                                 |
 | YTDLP_VERSION             | No       | `latest`                    | Version of yt-dlp to use                                                                                                                     |
 | PORT                      | No       | `4000`                      | Host port to expose the app on                                                                                                               |
-| COOKIES                   | No       | —                           | Path to a cookies.txt (Netscape format) for yt-dlp, e.g. `/app/cookies.txt` mounted as a volume. Needed for protected content and for comments |
+| COOKIES                   | No       | —                           | Path to a cookies.txt (Netscape format) for yt-dlp, e.g. `/app/cookies.txt` mounted as a volume. Needed for protected content and for comments. When Instagram refuses it: `/cookies-help.html` in the app |
 | CREATOR_COMMENTS          | No       | `true`                      | With COOKIES set: add the comments the creator wrote on their own post (e.g. "full recipe in the pinned comment") to what the AI gets. `false` to skip |
 
 ## Tested AI providers compatibility
