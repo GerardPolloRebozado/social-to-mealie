@@ -20,8 +20,8 @@
     },
     "warnings": {
       "title": "Achtung",
-      "cookiesFailed": "Die Cookies funktionieren nicht mehr (Sitzung beendet oder Konto gesperrt). Das Rezept wurde ohne sie importiert, daher wurden Kommentare des Erstellers (z. B. ein angeheftetes Rezept) nicht gelesen. Exportiere neue Cookies und ersetze die Cookie-Datei.",
-      "howTo": "So erneuerst du die Cookies (auf Englisch)"
+      "cookiesFailed": "Instagram akzeptiert die angemeldete Sitzung nicht mehr. Entweder sind die Cookies abgelaufen, oder Instagram verlangt zuerst etwas vom Konto (eine Prüfung, neue Bedingungen oder die Frage nach dem werbefreien Abo). Das Rezept wurde ohne die Sitzung importiert, daher wurden Kommentare des Erstellers (z. B. ein angeheftetes Rezept) nicht gelesen.",
+      "howTo": "So behebst du das (auf Englisch)"
     }
   },
   "TagSelect": {

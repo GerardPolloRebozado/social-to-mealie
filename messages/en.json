@@ -20,8 +20,8 @@
     },
     "warnings": {
       "title": "Attention",
-      "cookiesFailed": "The cookies no longer work (the session ended or the account is blocked). The recipe was imported without them, so comments by the creator (like a pinned recipe) were not read. Export new cookies and replace the cookies file.",
-      "howTo": "How to renew the cookies"
+      "cookiesFailed": "Instagram no longer accepts the signed-in session. Either the cookies expired, or Instagram wants something from the account first (a check, new terms, or the ad-free subscription question). The recipe was imported without the session, so comments by the creator (like a pinned recipe) were not read.",
+      "howTo": "How to fix this"
     }
   },
   "TagSelect": {

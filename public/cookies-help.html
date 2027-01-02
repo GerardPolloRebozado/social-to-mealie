@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Renewing the cookies – Social to Mealie</title>
+<title>Fixing the Instagram session – Social to Mealie</title>
 <link rel="icon" href="/favicon.ico">
 <style>
   :root { color-scheme: dark light; }
@@ -29,27 +29,37 @@
 <body>
 <main>
 <p><a href="/">← Back to Social to Mealie</a></p>
-<h1>Renewing the cookies</h1>
+<h1>Fixing the Instagram session</h1>
 <p>With a signed-in session (the <code>COOKIES</code> setting), Social to Mealie can read things
 Instagram only shows to logged-in users, such as the creator's pinned comment with the full recipe.
-When Instagram ends that session, imports still work, but without those comments, and the page shows
-an "Attention" warning. This page explains how to give it a new session.</p>
+When Instagram stops accepting that session, imports still work, but without those comments, and the
+page shows an "Attention" warning. There are two usual causes:</p>
+<ul>
+  <li><b>Instagram wants something from the account first</b>: a question it shows once, such as the
+      ad-free subscription choice, new terms, or "confirm it's you". Until someone answers it, the session
+      is refused. Answering it in the browser is often enough; the cookies stay valid.</li>
+  <li><b>The session ended</b> (expired, or logged out): then the cookies need to be exported again.</li>
+</ul>
+<p>So start with step 1 and test (step 4) before exporting anything.</p>
 
 <div class="note">The cookies file is the login to that account. Use a separate account made for this,
 not your personal one: Instagram may block an account that is used by a tool. Never share the file
 or paste it anywhere.</div>
 
-<h2>1. Sign in on a computer</h2>
+<h2>1. Open Instagram with that account</h2>
 <ol>
-  <li>Use a separate browser profile (for example a Chrome profile just for this), so the account stays
-      apart from your normal browsing.</li>
-  <li>Open <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">instagram.com</a> and sign in
-      with the account. If Instagram asks for a check ("confirm it's you", a code, a captcha), complete it.</li>
+  <li>Use the same separate browser profile you exported the cookies from (for example a Chrome profile
+      just for this), so the account stays apart from your normal browsing.</li>
+  <li>Open <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">instagram.com</a>.
+      If Instagram shows a question or a check (the ad-free subscription choice, new terms,
+      "confirm it's you", a code, a captcha), answer it. Then go to step 4 to test: if that works,
+      you're done.</li>
+  <li>If you're logged out, sign in again, then export new cookies (steps 2 and 3).</li>
   <li>If Instagram says the account is suspended, the cookies can't be renewed: make a new account and
       sign in with that one.</li>
 </ol>
 
-<h2>2. Export the cookies</h2>
+<h2>2. Export the cookies (only if the session ended)</h2>
 <ol>
   <li>In that browser profile, install the extension
       <a href="https://chromewebstore.google.com/search/Get%20cookies.txt%20LOCALLY" target="_blank" rel="noreferrer">Get cookies.txt LOCALLY</a>
@@ -71,9 +81,9 @@ sudo chmod 600 /path/to/your/cookies.txt</code></pre>
 
 <h2>4. Check that it works</h2>
 <pre><code>docker exec social-to-mealie yt-dlp --cookies /app/cookies.txt --skip-download --print title "https://www.instagram.com/reel/…/"</code></pre>
-<p>If it prints the title of the reel, the new session works. An error like
-<code>Failed to parse JSON</code> means Instagram still refuses the session: sign in again in the browser
-(step 1) and export again.</p>
+<p>If it prints the title of the reel, the session works. An error like
+<code>Failed to parse JSON</code> means Instagram still refuses it: open instagram.com again (step 1) to see
+whether it's still waiting for an answer, otherwise sign in again and export new cookies.</p>
 </main>
 </body>
 </html>
