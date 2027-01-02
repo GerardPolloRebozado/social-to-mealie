@@ -110,6 +110,15 @@ export function RecipeFetcher({ tags }: { tags: string[] }) {
                         {warnings.map((w) => (
                             <CardDescription key={w}>
                                 {t.has(`warnings.${w}`) ? t(`warnings.${w}`) : w}
+                                {w === 'cookiesFailed' && (
+                                    <>
+                                        {' '}
+                                        <a href='/cookies-help.html' target='_blank' rel='noreferrer'
+                                            className='underline text-amber-500'>
+                                            {t('warnings.howTo')}
+                                        </a>
+                                    </>
+                                )}
                             </CardDescription>
                         ))}
                     </CardHeader>

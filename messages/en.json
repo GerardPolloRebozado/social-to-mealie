@@ -20,7 +20,8 @@
     },
     "warnings": {
       "title": "Attention",
-      "cookiesFailed": "The cookies no longer work (the session ended or the account is blocked). The recipe was imported without them, so comments by the creator (like a pinned recipe) were not read. Export new cookies and replace the cookies file."
+      "cookiesFailed": "The cookies no longer work (the session ended or the account is blocked). The recipe was imported without them, so comments by the creator (like a pinned recipe) were not read. Export new cookies and replace the cookies file.",
+      "howTo": "How to renew the cookies"
     }
   },
   "TagSelect": {
